@@ -12,7 +12,7 @@
     "git.autofetch": true,
     "workbench.colorTheme": "Flate",
     "extensions.autoCheckUpdates": false,
-    "extensions.autoUpdate": false,
+    "extensions.autoUpdate": "off",
     "explorer.confirmDragAndDrop": false,
     "editor.guides.bracketPairs": "active",
     "window.commandCenter": true,
