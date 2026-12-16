@@ -51,8 +51,23 @@ alias cmdlist='find $(echo $PATH | tr ":" "\n") | awk -F / "{print \$NF}" | sort
 alias makepasswd='makepasswd --minchars=10 --maxchars=25 --count=10'
 alias ssh-keygen-secure="ssh-keygen -o -a 64 -t ed25519"
 alias shuttle='sshuttle --dns -r uberspace 0/0'
-alias mosh-uberspace="mosh uberspace -p 40201"
-alias sync-progress="watch -d grep -e Dirty: -e Writeback: /proc/meminfo"
+
+sync-progress() {
+  local d w d0= t0=$SECONDS el rate eta
+  while true; do
+    read -r d w < <(awk '/^Dirty:/{d=$2} /^Writeback:/{w=$2} END{print d, w}' /proc/meminfo)
+    : "${d0:=$d}"
+    el=$(( SECONDS - t0 )); rate=0; eta='--'
+    if (( el > 0 && d0 > d )); then
+      rate=$(( (d0 - d) / el ))                       # KiB/s, average since start
+      eta=$(( d / rate )); eta="$(( eta / 60 ))m$(( eta % 60 ))s"
+    fi
+    awk -v d="$d" -v w="$w" -v r="$rate" -v e="$eta" 'BEGIN {
+      printf "\r\033[K\033[1mDirty\033[0m %8.1f MiB   \033[1mWriteback\033[0m %6.1f MiB   \033[36m%6.1f MiB/s\033[0m   ETA %s",
+        d/1024, w/1024, r/1024, e }'
+    sleep 2
+  done
+}
 
 alias vnc-temp='x11vnc -display :0 -nap -wait 50 -noxdamage -forever -rfbauth ~/.vnc/passwd -speeds 50,1,1'
 
